@@ -9,7 +9,6 @@ Dessa APIer används i projektet, applikationsanvändaren i WSO2 måste prenumer
 | metaadmin       |     1.0 |
 | employee        |     2.0 |
 | citizen         |     3.0 |
-| SimulatorServer |     2.0 |
 
 ## Utveckling
 
@@ -61,3 +60,11 @@ redigera `.env.development.local` för behov. URLer, nycklar och cert behöver f
 - `SAML_ENTRY_SSO` behöver pekas till en SAML IDP
 - `SAML_IDP_PUBLIC_CERT` ska stämma överens med IDPens cert
 - `SAML_PRIVATE_KEY` och `SAML_PUBLIC_KEY` behöver bara fyllas i korrekt om man kör mot en riktig IDP
+
+## Liveness-routes
+
+Backend svarar på `GET /health` (utan `BASE_URL_PREFIX`) och frontend på `GET /api/health` med `{ "status": "OK" }` utan att anropa några beroenden. Dessa används som liveness-probes i OpenShift.
+
+`GET /health/up` i backend kontrollerar hela kedjan: Redis (om det är konfigurerat) och API-gatewayen via `GET <API_BASE_URL>/services/Version`. Eftersom adressen bygger på `API_BASE_URL` kontrollerar varje miljö sin egen gateway. `GET /api/health/up` i frontend anropar backendens `/health/up`.
+
+`INTERNAL_API_URL` används bara server-side av `/api/health/up` och bör peka direkt på backend-servicen i namespacet (t.ex. `http://<app>-backend:3000/api`). Om den saknas används `NEXT_PUBLIC_API_URL`. Timeout för anropet styrs med `HEALTH_REQUEST_TIMEOUT_MS` (default 3000).
