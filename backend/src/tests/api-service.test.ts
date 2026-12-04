@@ -129,6 +129,18 @@ describe('the health check', () => {
     expect(axiosCall).toHaveBeenCalledTimes(1);
     expect(axiosCall.mock.calls[0][0].headers).not.toHaveProperty('X-Sent-By');
   });
+
+  it('asks the gateway of its own environment for its version', async () => {
+    await expect(new HealthController().up()).resolves.toEqual({ status: 'OK' });
+
+    expect(axiosCall.mock.calls[0][0]).toMatchObject({ method: 'GET', url: `${process.env.API_BASE_URL}/services/Version` });
+  });
+
+  it('answers 503 when the gateway does not', async () => {
+    axiosCall.mockRejectedValue(new Error('timeout'));
+
+    await expect(new HealthController().up()).rejects.toMatchObject({ status: 503 });
+  });
 });
 
 describe('the log of write actions', () => {

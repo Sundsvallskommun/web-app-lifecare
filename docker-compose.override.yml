@@ -52,3 +52,7 @@ services:
       HEALTH_AUTH: ${HEALTH_AUTH-false}
       HEALTH_USERNAME: ${HEALTH_USERNAME-}
       HEALTH_PASSWORD: ${HEALTH_PASSWORD-}
+      # Server-only backend address used by the /api/health/up proxy. Must be reachable from the
+      # frontend container. Falls back to NEXT_PUBLIC_API_URL when empty.
+      INTERNAL_API_URL: ${INTERNAL_API_URL-}
+      HEALTH_REQUEST_TIMEOUT_MS: ${HEALTH_REQUEST_TIMEOUT_MS-3000}
