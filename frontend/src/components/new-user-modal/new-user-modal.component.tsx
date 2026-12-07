@@ -285,6 +285,11 @@ const NewUserModal: React.FC<NewUserModalProps> = ({ onClose, onSave, show, trig
           Ny användare
         </h3>
 
+        <p className="pb-16">
+          Det kan ta ett par timmar innan den nya användaren registreras i vårt system. Den nya användaren får ett sms
+          skickat till sig när registreringen är klar.
+        </p>
+
         <FormLabel htmlFor="SSNInput" className="flex justify-between items-center">
           <span className="flex items-center">
             Personnummer
@@ -468,7 +473,7 @@ const NewUserModal: React.FC<NewUserModalProps> = ({ onClose, onSave, show, trig
           </div>
         )}
 
-        <div className="flex justify-between w-full gap-10">
+        <div className="flex justify-between w-full mt-24">
           <Button
             variant="secondary"
             className="w-[calc(50%-2.5rem)]"
