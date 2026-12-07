@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 3_000;
 const MAX_REQUEST_TIMEOUT_MS = 30_000;
@@ -86,11 +86,11 @@ export const isHealthRequestAuthorized = (authorization: string | null, config: 
     return true;
   }
 
-  const suppliedAuthorization = Buffer.from(authorization ?? '');
-  const expectedAuthorization = Buffer.from(config.authentication.expectedAuthorization);
+  // Hash both values so they are always 32 bytes: no length check needed, so no length leaks through timing.
+  const suppliedAuthorization = createHash('sha256')
+    .update(authorization ?? '')
+    .digest();
+  const expectedAuthorization = createHash('sha256').update(config.authentication.expectedAuthorization).digest();
 
-  return (
-    suppliedAuthorization.length === expectedAuthorization.length &&
-    timingSafeEqual(suppliedAuthorization, expectedAuthorization)
-  );
+  return timingSafeEqual(suppliedAuthorization, expectedAuthorization);
 };
