@@ -99,9 +99,28 @@ describe('POST /lookup', () => {
   });
 
   it.each([
+    ['without a hyphen', '20000101TF01', '20000101TF01'],
+    ['with a hyphen', '20000101-TF01', '20000101TF01'],
+    ['in lower case', '20000101-tf01', '20000101TF01'],
+    ['ending in a letter', '20000101-123R', '20000101123R'],
+  ])('looks up a temporary number %s', async (_name, SocialSecurityNumber, sent) => {
+    const info = vi.spyOn(logger, 'info');
+
+    const response = await lookup({ SocialSecurityNumber }, { username: 'temporary' });
+
+    expect(response.status).toBe(200);
+    expect(api.get.mock.calls[0][0].url).toMatch(new RegExp(`/${sent}/guid$`));
+    expect(info.mock.calls.map(call => String(call[0]))).toEqual(["Citizen lookup: '200001******' by 'temporary'"]);
+  });
+
+  it.each([
     ['too short', '9001011234'],
     ['too long', '1990010112345'],
-    ['letters', '19900101123A'],
+    ['letters in the birth date', '1990A1011234'],
+    ['three characters after the birth date', '20000101-TF1'],
+    ['five characters after the birth date', '20000101-TF012'],
+    ['a letter outside a-z', '20000101-TFÅ1'],
+    ['a slash among the last four', '20000101-TF/1'],
     ['a path that leaves its segment', '../../199001011234'],
     ['a trailing newline', '199001011234\n'],
     ['a number instead of a string', 199001011234],
@@ -116,10 +135,11 @@ describe('POST /lookup', () => {
   it('keeps a rejected number out of both the response and the logs', async () => {
     const logged = [vi.spyOn(logger, 'error'), vi.spyOn(logger, 'info'), vi.spyOn(console, 'error')];
 
-    const response = await lookup({ SocialSecurityNumber: '19900101123A' }, { username: 'rejected' });
+    const response = await lookup({ SocialSecurityNumber: '1990010112345' }, { username: 'rejected' });
 
-    expect(await response.text()).not.toContain('19900101123A');
-    expect(logged.flatMap(spy => spy.mock.calls.map(call => String(call[0]))).join('\n')).not.toContain('19900101123A');
+    expect(response.status).toBe(400);
+    expect(await response.text()).not.toContain('1990010112345');
+    expect(logged.flatMap(spy => spy.mock.calls.map(call => String(call[0]))).join('\n')).not.toContain('1990010112345');
   });
 
   it('answers 404 when citizen does not know the number', async () => {

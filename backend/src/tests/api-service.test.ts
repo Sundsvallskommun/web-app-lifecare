@@ -83,17 +83,21 @@ describe('ApiService', () => {
     expect(axiosCall.mock.calls[0][0].headers).not.toHaveProperty('X-Sent-By');
   });
 
-  it('logs neither the url nor the token when a call fails', async () => {
+  it.each([
+    ['personal number', PERSONAL_NUMBER],
+    ['temporary number', '20000101TF01'],
+    ['temporary number ending in a letter', '20000101123R'],
+  ])('logs neither the %s nor the token when a call fails', async (_name, personalNumber) => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     axiosCall.mockImplementation(async config => {
       const failed = { ...config, headers: new AxiosHeaders() };
       throw new AxiosError('failed', 'ERR_BAD_RESPONSE', failed, null, { status: 500, data: {}, statusText: '', headers: {}, config: failed });
     });
 
-    const error = await new ApiService().get({ url: `citizen/2281/${PERSONAL_NUMBER}/guid` }).catch(e => e);
+    const error = await new ApiService().get({ url: `citizen/2281/${personalNumber}/guid` }).catch(e => e);
 
     const written = [logger.info, logger.warn, logger.error, consoleError].flatMap(spy => vi.mocked(spy).mock.calls.flat()).join(' ');
-    expect(`${written} ${error.message}`).not.toContain(PERSONAL_NUMBER);
+    expect(`${written} ${error.message}`).not.toContain(personalNumber);
     expect(written).not.toContain('secret-token');
   });
 });

@@ -195,6 +195,11 @@ const NewUserModal: React.FC<NewUserModalProps> = ({ onClose, onSave, show, trig
   };
 
   const validateSSN = (ssn) => {
+    // Temporary number (TF-nummer, reservnummer): letters among the last four. It has no check digit.
+    if (/^\d{8}-?[0-9A-Za-z]{4}$/.test(ssn) && /[A-Za-z]/.test(ssn)) {
+      return true;
+    }
+
     const pattern = /^\d{8}[-]?\d{4}$/;
 
     if (!pattern.test(ssn)) {
@@ -216,7 +221,7 @@ const NewUserModal: React.FC<NewUserModalProps> = ({ onClose, onSave, show, trig
     setSSN(ssnValue);
     const isValid = validateSSN(ssnValue);
     setIsSSNValid(isValid);
-    setSSNError(isValid ? '' : 'Ogiltigt personnummer, det behöver vara 12 siffror.');
+    setSSNError(isValid ? '' : 'Ogiltigt personnummer. Ange 12 siffror, eller ett tillfälligt nummer med bokstäver bland de fyra sista tecknen.');
     setInfoButtonClicked(false);
     // The fetched person belongs to the previous number, and saving uses the personId
     setPersonId('');

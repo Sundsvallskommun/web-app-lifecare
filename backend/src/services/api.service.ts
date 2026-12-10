@@ -12,8 +12,10 @@ class ApiResponse<T> {
 
 type SentBy = Pick<User, 'username'>;
 
-const PERSONAL_NUMBER_PATTERN = /\b(\d{6})\d{0,2}-?\d{4}\b/g;
-const maskPersonalNumbers = (text: string): string => text.replace(PERSONAL_NUMBER_PATTERN, '$1******');
+// The second form is a temporary number (TF-nummer, reservnummer), with letters among the last four.
+const PERSONAL_NUMBER_PATTERN = /\b(\d{6})\d{0,2}-?\d{4}\b|(?<![\w-])(\d{6})\d{0,2}-?[A-Z0-9]{4}(?![\w-])/gi;
+const maskPersonalNumbers = (text: string): string =>
+  text.replace(PERSONAL_NUMBER_PATTERN, (_match, digits: string, temporary: string) => `${digits ?? temporary}******`);
 
 const MAX_LOGGED_DETAIL_LENGTH = 200;
 
