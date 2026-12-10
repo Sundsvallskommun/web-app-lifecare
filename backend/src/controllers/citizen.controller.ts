@@ -21,7 +21,8 @@ export const LOOKUP_LIMIT = 30;
 const LOOKUP_WINDOW_MS = 15 * 60 * 1000;
 
 // Interpolated into a downstream path. The frontend sends it with or without the hyphen.
-const SOCIAL_SECURITY_NUMBER_PATTERN = /^\d{8}-?\d{4}$/;
+// The last four may hold letters: temporary numbers (TF-nummer, reservnummer) are made up locally.
+const SOCIAL_SECURITY_NUMBER_PATTERN = /^\d{8}-?[A-Z0-9]{4}$/i;
 
 const maskSocialSecurityNumber = (socialSecurityNumber: string): string => `${socialSecurityNumber.slice(0, 6)}******`;
 
@@ -59,7 +60,7 @@ export class CitizenController {
         throw new HttpException(400, 'Bad Request');
       }
 
-      const personalNumber = SocialSecurityNumber.replace('-', '');
+      const personalNumber = SocialSecurityNumber.replace('-', '').toUpperCase();
 
       logger.info(`Citizen lookup: '${maskSocialSecurityNumber(personalNumber)}' by '${req.user.username}'`);
 
